@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLASHBANG</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: sans-serif;
+}
+#tavola, #tired {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+#tavola img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#tired {
+  z-index: 5;
+}
+#tired img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#flash {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: none;
+  z-index: 100;
+}
+#flash.white { background: #fff; }
+#flash.red { background: #f00; }
+#red-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #f00;
+  display: none;
+  opacity: 0.3;
+  z-index: 90;
+  pointer-events: none;
+}
+.scanlines {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 95;
+  pointer-events: none;
+  display: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.3) 2px,
+    rgba(0,0,0,0.3) 4px
+  );
+}
+.middle-finger {
+  position: fixed;
+  z-index: 200;
+  pointer-events: none;
+  user-select: none;
+  font-weight: bold;
+  filter: brightness(0) invert(1);
+  text-shadow: 0 0 10px rgba(255,255,255,0.8);
+  animation: fingerFly 1.2s ease-out forwards;
+}
+@keyframes fingerFly {
+  0% {
+    opacity: 1;
+    transform: scale(0.2) rotate(0deg);
+  }
+  30% {
+    transform: scale(2) rotate(180deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(720deg) translateY(300px);
+  }
+}
+.shake {
+  animation: shake 0.05s infinite;
+}
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-8px, 5px); }
+  20% { transform: translate(6px, -3px); }
+  30% { transform: translate(-5px, 8px); }
+  40% { transform: translate(8px, -6px); }
+  50% { transform: translate(-3px, 4px); }
+  60% { transform: translate(5px, -8px); }
+  70% { transform: translate(-6px, 5px); }
+  80% { transform: translate(4px, 6px); }
+  90% { transform: translate(-8px, -5px); }
+}
+.shake-heavy {
+  animation: shakeHeavy 0.03s infinite;
+}
+@keyframes shakeHeavy {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-20px, 12px) rotate(-3deg); }
+  50% { transform: translate(15px, -10px) rotate(4deg); }
+  75% { transform: translate(-12px, 15px) rotate(-2deg); }
+}
+.angry-text {
+  position: fixed;
+  z-index: 150;
+  pointer-events: none;
+  user-select: none;
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 10px #000, 0 0 20px #000;
+  animation: textPop 0.5s ease-out forwards;
+}
+@keyframes textPop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  25% { opacity: 1; transform: scale(1.5) rotate(15deg); }
+  50% { opacity: 1; transform: scale(2.2) rotate(-10deg); }
+  100% { opacity: 0; transform: scale(3) rotate(25deg) translateY(-150px); }
+}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div class="scanlines" id="scanlines"></div>
+<div id="red-overlay"></div>
+<div id="tavola"><img src="Tavola disegno 1.png" alt="tavola"></div>
+<div id="tired"><img src="IM SO TIRED.png" alt="tired"></div>
+<script>
+const tavola = document.getElementById('tavola');
+const tired = document.getElementById('tired');
+const flash = document.getElementById('flash');
+const redOverlay = document.getElementById('red-overlay');
+const scanlines = document.getElementById('scanlines');
+
+const badWords = [
+  'FUCK YOU', 'BASTARD', 'FUCK', 'SHIT',
+  'DAMN', 'ASSHOLE', 'MOTHERFUCKER', 'DICKHEAD',
+  'PIECE OF SHIT', 'GO TO HELL', 'FUCK OFF',
+  'SCREW YOU', 'KILL YOURSELF', 'EAT SHIT'
+];
+
+function spawnAngryTextSmall() {
+  for (let i = 0; i < 10; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'angry-text';
+      el.textContent = badWords[Math.floor(Math.random() * badWords.length)];
+      el.style.left = (5 + Math.random() * 75) + '%';
+      el.style.top = (5 + Math.random() * 75) + '%';
+      el.style.fontSize = (14 + Math.random() * 24) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
+    }, i * 40);
+  }
+}
+
+function spamFingers() {
+  for (let i = 0; i < 200; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'middle-finger';
+      el.textContent = '🖕';
+      el.style.left = Math.random() * 90 + '%';
+      el.style.top = Math.random() * 90 + '%';
+      el.style.fontSize = (30 + Math.random() * 160) + 'px';
+      el.style.animationDuration = (0.3 + Math.random() * 0.8) + 's';
+      el.style.animationDelay = Math.random() * 0.2 + 's';
+      el.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, i * 25);
+  }
+}
+
+function startShake(heavy) {
+  document.body.classList.add(heavy ? 'shake-heavy' : 'shake');
+}
+function stopShake() {
+  document.body.classList.remove('shake', 'shake-heavy');
+}
+
+function flashRedOverlay() {
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      redOverlay.style.display = 'block';
+      redOverlay.style.opacity = 0.1 + Math.random() * 0.4;
+      setTimeout(() => { redOverlay.style.display = 'none'; }, 40 + Math.random() * 80);
+    }, i * 150);
+  }
+}
+
+window.addEventListener('load', () => {
+  startShake(true);
+  scanlines.style.display = 'block';
+
+  function runFlashbang(times, speed, callback) {
+    let c = 0;
+    function go() {
+      if (c >= times) {
+        flash.style.display = 'none';
+        if (callback) setTimeout(callback, 100);
+        return;
+      }
+      flash.className = c % 2 === 0 ? 'white' : (c % 4 === 1 ? 'red' : '');
+      flash.style.display = c % 2 === 0 ? 'block' : 'none';
+      if (c % 4 === 1) {
+        flash.style.opacity = '0.5';
+        setTimeout(() => flash.style.opacity = '1', 30);
+      }
+      c++;
+      setTimeout(go, speed);
+    }
+    go();
+  }
+
+  // FASE 1: Flashbang 1 secondo
+  runFlashbang(8, 120, fase2);
+
+  // FASE 2: Parolacce 3 secondi
+  function fase2() {
+    tavola.style.display = 'none';
+    for (let i = 0; i < 10; i++) {
+      setTimeout(spawnAngryTextSmall, i * 300);
+    }
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => {
+        redOverlay.style.display = 'block';
+        redOverlay.style.opacity = '0.15';
+        setTimeout(() => { redOverlay.style.display = 'none'; }, 100);
+      }, i * 450);
+    }
+    setTimeout(fase3, 3000);
+  }
+
+  // FASE 3: Flashbang 2ms
+  function fase3() {
+    flash.className = 'white';
+    flash.style.display = 'block';
+    setTimeout(() => {
+      flash.style.display = 'none';
+      setTimeout(fase4, 50);
+    }, 2);
+  }
+
+  // FASE 4: Tavola
+  function fase4() {
+    scanlines.style.display = 'none';
+    tavola.style.display = 'flex';
+    // red flashes durante tavola
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        flash.className = 'red';
+        flash.style.display = 'block';
+        flash.style.opacity = '0.4';
+        setTimeout(() => { flash.style.display = 'none'; flash.style.opacity = '1'; }, 30);
+      }, i * 200);
+    }
+    setTimeout(fase5, 2000);
+  }
+
+  // FASE 5: Flashbang 5ms
+  function fase5() {
+    tavola.style.display = 'none';
+    flash.className = 'white';
+    flash.style.display = 'block';
+    setTimeout(() => {
+      flash.style.display = 'none';
+      setTimeout(fase6, 30);
+    }, 5);
+  }
+
+  // FASE 6: IM SO TIRED + spam incazzato
+  function fase6() {
+    scanlines.style.display = 'none';
+    stopShake();
+    tired.style.display = 'flex';
+    startShake(true);
+    spamFingers();
+    flashRedOverlay();
+    setTimeout(() => stopShake(), 5000);
+  }
+});
+</script>
+</body>
+</html>

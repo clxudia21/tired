@@ -209,95 +209,106 @@ function flashRedOverlay() {
 }
 
 window.addEventListener('load', () => {
-  startShake(true);
-  scanlines.style.display = 'block';
-
-  function runFlashbang(times, speed, callback) {
-    let c = 0;
-    function go() {
-      if (c >= times) {
-        flash.style.display = 'none';
-        if (callback) setTimeout(callback, 100);
-        return;
-      }
-      flash.className = c % 2 === 0 ? 'white' : (c % 4 === 1 ? 'red' : '');
-      flash.style.display = c % 2 === 0 ? 'block' : 'none';
-      if (c % 4 === 1) {
-        flash.style.opacity = '0.5';
-        setTimeout(() => flash.style.opacity = '1', 30);
-      }
-      c++;
-      setTimeout(go, speed);
-    }
-    go();
-  }
-
-  // FASE 1: Flashbang 1 secondo
-  runFlashbang(8, 120, fase2);
-
-  // FASE 2: Parolacce 3 secondi
-  function fase2() {
-    tavola.style.display = 'none';
-    for (let i = 0; i < 10; i++) {
-      setTimeout(spawnAngryTextSmall, i * 300);
-    }
-    for (let i = 0; i < 6; i++) {
-      setTimeout(() => {
-        redOverlay.style.display = 'block';
-        redOverlay.style.opacity = '0.15';
-        setTimeout(() => { redOverlay.style.display = 'none'; }, 100);
-      }, i * 450);
-    }
-    setTimeout(fase3, 3000);
-  }
-
-  // FASE 3: Flashbang 2ms
-  function fase3() {
-    flash.className = 'white';
-    flash.style.display = 'block';
-    setTimeout(() => {
-      flash.style.display = 'none';
-      setTimeout(fase4, 50);
-    }, 2);
-  }
-
-  // FASE 4: Tavola
-  function fase4() {
+  function startAnimation() {
+    // reset stato
+    flash.style.display = 'none';
+    flash.className = '';
+    flash.style.opacity = '1';
+    redOverlay.style.display = 'none';
+    redOverlay.style.opacity = '0.3';
     scanlines.style.display = 'none';
-    tavola.style.display = 'flex';
-    // red flashes durante tavola
-    for (let i = 0; i < 8; i++) {
-      setTimeout(() => {
-        flash.className = 'red';
-        flash.style.display = 'block';
-        flash.style.opacity = '0.4';
-        setTimeout(() => { flash.style.display = 'none'; flash.style.opacity = '1'; }, 30);
-      }, i * 200);
-    }
-    setTimeout(fase5, 2000);
-  }
-
-  // FASE 5: Flashbang 5ms
-  function fase5() {
     tavola.style.display = 'none';
-    flash.className = 'white';
-    flash.style.display = 'block';
-    setTimeout(() => {
-      flash.style.display = 'none';
-      setTimeout(fase6, 30);
-    }, 5);
-  }
-
-  // FASE 6: IM SO TIRED + spam incazzato
-  function fase6() {
-    scanlines.style.display = 'none';
+    tired.style.display = 'none';
     stopShake();
-    tired.style.display = 'flex';
+    document.querySelectorAll('.middle-finger, .angry-text').forEach(el => el.remove());
+
     startShake(true);
-    spamFingers();
-    flashRedOverlay();
-    setTimeout(() => stopShake(), 5000);
+    scanlines.style.display = 'block';
+
+    function runFlashbang(times, speed, callback) {
+      let c = 0;
+      function go() {
+        if (c >= times) {
+          flash.style.display = 'none';
+          if (callback) setTimeout(callback, 100);
+          return;
+        }
+        flash.className = c % 2 === 0 ? 'white' : (c % 4 === 1 ? 'red' : '');
+        flash.style.display = c % 2 === 0 ? 'block' : 'none';
+        if (c % 4 === 1) {
+          flash.style.opacity = '0.5';
+          setTimeout(() => flash.style.opacity = '1', 30);
+        }
+        c++;
+        setTimeout(go, speed);
+      }
+      go();
+    }
+
+    runFlashbang(8, 120, fase2);
+
+    function fase2() {
+      for (let i = 0; i < 10; i++) {
+        setTimeout(spawnAngryTextSmall, i * 300);
+      }
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          redOverlay.style.display = 'block';
+          redOverlay.style.opacity = '0.15';
+          setTimeout(() => { redOverlay.style.display = 'none'; }, 100);
+        }, i * 450);
+      }
+      setTimeout(fase3, 3000);
+    }
+
+    function fase3() {
+      flash.className = 'white';
+      flash.style.display = 'block';
+      setTimeout(() => {
+        flash.style.display = 'none';
+        setTimeout(fase4, 50);
+      }, 2);
+    }
+
+    function fase4() {
+      scanlines.style.display = 'none';
+      tavola.style.display = 'flex';
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          flash.className = 'red';
+          flash.style.display = 'block';
+          flash.style.opacity = '0.4';
+          setTimeout(() => { flash.style.display = 'none'; flash.style.opacity = '1'; }, 30);
+        }, i * 200);
+      }
+      setTimeout(fase5, 2000);
+    }
+
+    function fase5() {
+      tavola.style.display = 'none';
+      flash.className = 'white';
+      flash.style.display = 'block';
+      setTimeout(() => {
+        flash.style.display = 'none';
+        setTimeout(fase6, 30);
+      }, 5);
+    }
+
+    function fase6() {
+      scanlines.style.display = 'none';
+      stopShake();
+      tired.style.display = 'flex';
+      startShake(true);
+      spamFingers();
+      flashRedOverlay();
+      setTimeout(() => {
+        stopShake();
+        setTimeout(startAnimation, 4000);
+      }, 5000);
+    }
   }
+
+  startAnimation();
 });
 </script>
 </body>
